@@ -58,7 +58,11 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 
 /* SCORER GRID */
 #sc-grid{display:grid;width:100%;flex:1;min-height:0;}
-.sc-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;border:2px solid rgba(255,255,255,0.06);cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;filter:brightness(0.5) saturate(0.8);}
+.sc-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;border:2px solid rgba(255,255,255,0.18);cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;}
+.sc-tile:active:not(.ordering){filter:brightness(1.25);}
+.sc-tile.done{filter:brightness(0.5) saturate(0.7);border-color:rgba(255,255,255,0.05);}
+.sc-tile-tick{position:relative;margin-top:10px;font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:#fff;background:rgba(0,0,0,0.4);border-radius:10px;padding:4px 12px;z-index:1;letter-spacing:1px;}
+.sc-tile-tick.bust{color:#ff9fb0;}
 .sc-tile::after{content:'';position:absolute;inset:0;background:var(--holo);opacity:0;transition:opacity 0.3s;pointer-events:none;mix-blend-mode:soft-light;}
 .sc-tile.current{border-color:#fff;border-width:3px;box-shadow:inset 0 0 0 3px rgba(255,255,255,0.4),inset 0 0 60px rgba(255,255,255,0.25),0 0 50px rgba(255,255,255,0.35);filter:brightness(1.05) saturate(1.1);z-index:2;}
 .sc-tile.current::after{opacity:0.45;}
@@ -78,10 +82,18 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 .score-modal-box{position:relative;background:linear-gradient(160deg,#121236,#0b0a20);border-radius:28px;padding:24px 18px 20px;max-width:390px;width:95%;max-height:96vh;overflow-y:auto;box-shadow:0 28px 80px rgba(0,0,0,0.9);border:2px solid rgba(255,210,63,0.55);outline:2px solid rgba(90,216,255,0.25);outline-offset:3px;}
 .sm-player{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:#fff;text-align:center;margin-bottom:4px;letter-spacing:1px;}
 .sm-prev{font-family:'Crimson Text',serif;font-size:14px;color:rgba(255,255,255,0.45);text-align:center;margin-bottom:12px;font-style:italic;}
-.sm-total{font-family:'Cinzel',serif;font-size:72px;font-weight:900;color:var(--gold);-webkit-text-stroke:2px var(--red);paint-order:stroke fill;text-shadow:4px 4px 0 var(--navy),0 0 40px rgba(255,210,63,0.3);line-height:1;text-align:center;margin-bottom:6px;transition:all 0.15s;}
+.sm-total{font-family:'Cinzel',serif;font-size:60px;font-weight:900;color:var(--gold);-webkit-text-stroke:2px var(--red);paint-order:stroke fill;text-shadow:4px 4px 0 var(--navy),0 0 40px rgba(255,210,63,0.3);line-height:1;text-align:center;margin-bottom:6px;transition:all 0.15s;}
 .sm-total.zero{color:#333;-webkit-text-stroke:0;text-shadow:none;}
-.sm-breakdown{font-family:'Crimson Text',serif;font-size:15px;color:var(--sky);font-style:italic;text-align:center;min-height:20px;margin-bottom:14px;word-break:break-word;}
-.sm-denoms{display:flex;gap:8px;margin-bottom:12px;}
+.sm-breakdown{font-family:'Crimson Text',serif;font-size:15px;color:var(--sky);font-style:italic;text-align:center;min-height:20px;margin-bottom:10px;word-break:break-word;}
+.sm-pads{display:flex;gap:10px;margin-bottom:8px;}
+.sm-pad{flex:1;}
+.sm-pad-lbl{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:#99a;text-align:center;margin-bottom:5px;text-transform:uppercase;}
+.sm-pad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.sm-key{padding:13px 0;border-radius:11px;font-family:'Cinzel',serif;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2a5fc0,#46a8e8);box-shadow:0 3px 0 var(--navy);transition:transform 0.08s;}
+.sm-key.tens{background:linear-gradient(135deg,#5a2a8a,#a879f0);}
+.sm-key:active{transform:scale(0.92);}
+.sm-hundred{width:100%;padding:12px 0;margin-bottom:10px;border-radius:12px;font-family:'Cinzel',serif;font-size:19px;font-weight:900;letter-spacing:2px;color:var(--navy);background:var(--holo);border:2px solid var(--gold);box-shadow:0 3px 0 var(--navy);}
+.sm-hundred:active{transform:scale(0.97);}
 .sm-denom-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
 .sm-denom-label{font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:1px;}
 .sm-denom-count{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:#fff;min-height:30px;line-height:30px;text-align:center;}
@@ -213,8 +225,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
     <button id="si-fab" onclick="openScoringIndex()">HOW TO<br>SCORE</button>
   </div>
   <div id="order-confirm-bar" style="display:none;">
-    <button id="order-confirm-btn" onclick="confirmTileOrder()" class="btn btn-holo" style="width:100%;padding:18px;border-radius:16px;font-size:18px;letter-spacing:3px;">CONFIRM SEATS</button>
-    <button id="dealer-random-btn" onclick="pickDealer(Math.floor(Math.random()*players.length))" class="btn btn-holo" style="display:none;width:100%;padding:18px;border-radius:16px;font-size:16px;letter-spacing:2px;">&#127922; PICK DEALER AT RANDOM</button>
+    <button id="order-confirm-btn" onclick="confirmTileOrder()" class="btn btn-holo" style="width:100%;padding:18px;border-radius:16px;font-size:18px;letter-spacing:3px;">START SCORING</button>
   </div>
 </div>
 
@@ -240,14 +251,21 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
     <div class="sm-prev" id="sm-prev"></div>
     <div id="sm-total" class="sm-total zero">0</div>
     <div id="sm-breakdown" class="sm-breakdown">&nbsp;</div>
-    <div id="sm-target" style="width:100%;padding:11px 14px;border-radius:14px;font-family:'Cinzel',serif;font-size:14px;font-weight:700;text-align:center;letter-spacing:1px;margin-bottom:14px;min-height:44px;display:flex;align-items:center;justify-content:center;transition:all 0.25s;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;"></div>
-    <div class="sm-denoms" id="sm-denoms"></div>
+    <div id="sm-target" style="width:100%;padding:11px 14px;border-radius:14px;font-family:'Cinzel',serif;font-size:14px;font-weight:700;text-align:center;letter-spacing:1px;margin-bottom:12px;min-height:40px;display:flex;align-items:center;justify-content:center;transition:all 0.25s;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;"></div>
+    <div class="sm-pads">
+      <div class="sm-pad"><div class="sm-pad-lbl">Ones</div><div class="sm-pad-grid" id="sm-ones"></div></div>
+      <div class="sm-pad"><div class="sm-pad-lbl">Tens</div><div class="sm-pad-grid" id="sm-tens"></div></div>
+    </div>
+    <button class="sm-hundred" onclick="smAdd(100)">+100</button>
     <div class="sm-mults">
       <button class="sm-mult" id="sm-mul-2" onclick="smToggleMul(2)">&times;2</button>
       <button class="sm-mult" id="sm-mul-3" onclick="smToggleMul(3)">&times;3</button>
       <button class="sm-mult sm-bonus" id="sm-bonus" onclick="smToggleBonus()">FLIP 7 +15</button>
     </div>
-    <button onclick="smClear()" style="width:100%;padding:8px;border-radius:10px;background:rgba(255,80,80,0.08);border:1px solid rgba(255,80,80,0.18);color:#c77;font-size:12px;font-family:'Cinzel',serif;letter-spacing:2px;margin-bottom:10px;">CLEAR</button>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button id="sm-back-btn" onclick="smBack()" style="flex:1;padding:9px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#ccd;font-size:12px;font-family:'Cinzel',serif;letter-spacing:2px;">&#9003; REMOVE LAST</button>
+      <button onclick="smClear()" style="flex:1;padding:9px;border-radius:10px;background:rgba(255,80,80,0.08);border:1px solid rgba(255,80,80,0.18);color:#c77;font-size:12px;font-family:'Cinzel',serif;letter-spacing:2px;">CLEAR</button>
+    </div>
     <div class="sm-actions">
       <button onclick="smCancel()" style="flex:1;padding:14px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#ccc;font-size:14px;font-family:'Cinzel',serif;letter-spacing:1px;">Cancel</button>
       <button onclick="smBust()" style="flex:1;padding:14px;border-radius:14px;background:linear-gradient(135deg,#8a1020,#e63946);border:none;color:#fff;font-size:16px;font-family:'Cinzel',serif;font-weight:700;letter-spacing:2px;box-shadow:0 4px 18px rgba(230,57,70,0.4);">BUST</button>
@@ -277,7 +295,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
     </div>
     <div style="background:rgba(90,216,255,0.08);border:1px solid rgba(90,216,255,0.22);border-radius:14px;padding:14px 16px;margin-top:8px;">
       <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:6px;">Scoring a round</div>
-      <div style="font-family:'Crimson Text',serif;font-size:15px;color:#aab;">Scores go round the table starting left of the dealer and ending with the dealer. The deal then passes left automatically.</div>
+      <div style="font-family:'Crimson Text',serif;font-size:15px;color:#aab;">Tap any player's tile to enter their score &mdash; in any order. Scored players dim with a tick; once everyone has scored, the next round starts and the tiles light up again.</div>
     </div>
     <button onclick="closeScoringIndex()" class="btn btn-holo" style="width:100%;margin-top:24px;padding:18px;border-radius:16px;font-size:17px;letter-spacing:3px;">&larr; BACK</button>
   </div>
@@ -290,8 +308,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 // ── STATE ─────────────────────────────────────────────────────────────────────
 var WINNING=200;
 var players=[];
-var currentIdx=0;
-var dealerIdx=0;
+var scored=[]; // per player: null = not yet this round, number or 'bust' once scored
 var roundNum=1;
 var finalRound=false;
 var toastTimer=null;
@@ -301,7 +318,6 @@ var setupPlayerCount=4,setupTargetScore=200,setupNames=[];
 
 // Score modal: ordered list of operations so ×2 / ×3 apply to what came before
 // {t:'add',v:n} | {t:'mul',m:2|3} | {t:'bonus'}
-var DENOMS=[1,5,10,50];
 var smOps=[];
 var smPlayerIdx=-1;
 
@@ -412,7 +428,7 @@ var gameLive=false;
 function saveActive(){
   if(!gameLive)return;
   try{localStorage.setItem(ACTIVE_KEY,JSON.stringify({
-    players:players,currentIdx:currentIdx,dealerIdx:dealerIdx,roundNum:roundNum,
+    players:players,scored:scored,roundNum:roundNum,
     finalRound:finalRound,WINNING:WINNING,turnHistory:turnHistory,savedAt:Date.now()
   }));}catch(e){}
 }
@@ -432,16 +448,18 @@ function renderResume(){
 function resumeGame(){
   var g=loadActive();
   if(!g){renderResume();return;}
-  players=g.players;currentIdx=g.currentIdx;dealerIdx=g.dealerIdx;roundNum=g.roundNum;
+  players=g.players;roundNum=g.roundNum;
+  scored=(g.scored&&g.scored.length===players.length)?g.scored:players.map(function(){return null;});
   finalRound=g.finalRound;WINNING=g.WINNING;turnHistory=g.turnHistory||[];
-  orderingPhase=false;dealerPickPhase=false;gameLive=true;
+  orderingPhase=false;gameLive=true;
   document.getElementById('order-banner').style.display='none';
   document.getElementById('order-confirm-bar').style.display='none';
   showScreen('scorer');
   updateUndoBtnHidden(false);
   updateUndoBtn();
   renderGrid();
-  var wbMsg='Welcome back \u2014 '+esc(players[currentIdx].name)+' to score';
+  var left=scored.filter(function(s){return s===null;}).length;
+  var wbMsg='Welcome back \u2014 Round '+roundNum+', '+left+' still to score';
   setTimeout(function(){showToast(wbMsg);},200);
 }
 
@@ -455,7 +473,7 @@ function showScreen(id){
   document.getElementById(id).classList.add('active');
   if(id==='mode-select'){renderLeaderboard();renderResume();var tt=document.getElementById('toast');if(tt)tt.style.display='none';}
   var fab=document.getElementById('si-fab');
-  if(fab)fab.style.display=(id==='scorer'&&!orderingPhase&&!dealerPickPhase)?'block':'none';
+  if(fab)fab.style.display=(id==='scorer'&&!orderingPhase)?'block':'none';
 }
 
 // ── SETUP ─────────────────────────────────────────────────────────────────────
@@ -530,61 +548,18 @@ function startScorer(){
   orderingPhase=true;
   showScreen('scorer');
   document.getElementById('sc-round-lbl').textContent='';
-  dealerPickPhase=false;
   document.getElementById('order-banner').innerHTML='&#9651; DRAG TILES TO MATCH SEATS AROUND THE TABLE &#9661;';
   document.getElementById('order-banner').style.display='block';
   document.getElementById('order-confirm-bar').style.display='block';
-  document.getElementById('order-confirm-btn').style.display='block';
-  document.getElementById('dealer-random-btn').style.display='none';
   updateUndoBtnHidden(true);
   renderOrderGrid();
 }
 
-var dealerPickPhase=false;
 function confirmTileOrder(){
   players=playerOrder.map(function(i){return players[i];});
   orderingPhase=false;
-  dealerPickPhase=true;
-  document.getElementById('order-banner').innerHTML='&#127183; TAP WHO IS DEALING FIRST';
-  document.getElementById('order-confirm-btn').style.display='none';
-  document.getElementById('dealer-random-btn').style.display='block';
-  renderDealerPickGrid();
-}
-
-function renderDealerPickGrid(){
-  var grid=document.getElementById('sc-grid');
-  grid.innerHTML='';
-  var n=players.length,L=gridLayout(n),cwPos=clockwiseGridPositions(n);
-  grid.style.gridTemplateColumns='repeat('+L.cols+',1fr)';
-  grid.style.gridTemplateRows='repeat('+L.rows+',1fr)';
-  players.forEach(function(p,i){
-    var tile=document.createElement('div');
-    tile.className='sc-tile';
-    tile.style.filter='brightness(0.9)';
-    tile.style.background=TILE_COLORS[i%TILE_COLORS.length];
-    tile.style.gridRow=(cwPos[i][0]+1)+'';
-    tile.style.gridColumn=(cwPos[i][1]+1)+'';
-    var nameEl=document.createElement('div');
-    nameEl.className='sc-tile-name';
-    nameEl.style.fontSize=nameFontSize(p.name,window.innerWidth/L.cols,28,13)+'px';
-    nameEl.textContent=p.name;
-    var hint=document.createElement('div');
-    hint.style.cssText='font-family:Crimson Text,serif;font-size:13px;color:rgba(255,255,255,0.5);text-align:center;position:relative;z-index:1;margin-top:6px;font-style:italic;';
-    hint.textContent='tap if dealing';
-    tile.appendChild(nameEl);tile.appendChild(hint);
-    var done=false;
-    tile.addEventListener('touchend',function(e){e.preventDefault();done=true;pickDealer(i);},{passive:false});
-    tile.addEventListener('click',function(){if(!done)pickDealer(i);done=false;});
-    grid.appendChild(tile);
-  });
-}
-
-function pickDealer(idx){
-  if(!dealerPickPhase)return;
-  dealerPickPhase=false;
   gameLive=true;
-  dealerIdx=idx;
-  currentIdx=(dealerIdx+1)%players.length;
+  scored=players.map(function(){return null;});
   turnHistory=[];
   updateUndoBtnHidden(false);
   updateUndoBtn();
@@ -592,8 +567,7 @@ function pickDealer(idx){
   document.getElementById('order-confirm-bar').style.display='none';
   document.getElementById('si-fab').style.display='block';
   renderGrid();
-  var dealMsg='\uD83C\uDCCF '+esc(players[dealerIdx].name)+' deals \u2014 '+esc(players[currentIdx].name)+' scores first';
-  setTimeout(function(){showToast(dealMsg);},150);
+  setTimeout(function(){showToast('Tap any player to enter their score');},150);
 }
 
 function updateUndoBtnHidden(h){document.getElementById('undo-btn').style.visibility=h?'hidden':'visible';}
@@ -692,28 +666,30 @@ function renderGrid(){
   grid.style.gridTemplateColumns='repeat('+L.cols+',1fr)';
   grid.style.gridTemplateRows='repeat('+L.rows+',1fr)';
   var cwPos=clockwiseGridPositions(n);
-  var nextIdx=currentIdx===dealerIdx?-1:(currentIdx+1)%n; // dealer scores last in a round
   var sorted=players.slice().sort(function(a,b){return b.score-a.score;});
   var tileW=window.innerWidth/L.cols;
 
   for(var pos=0;pos<n;pos++){
     (function(playerIndex){
       var p=players[playerIndex];
-      var isCurrent=playerIndex===currentIdx;
-      var isNext=playerIndex===nextIdx&&!isCurrent;
+      var done=scored[playerIndex]!==null&&scored[playerIndex]!==undefined;
       var tile=document.createElement('div');
-      tile.className='sc-tile'+(isCurrent?' current':isNext?' next-up':'');
+      tile.className='sc-tile'+(done?' done':'');
       tile.style.background=TILE_COLORS[playerIndex%TILE_COLORS.length];
       tile.style.gridRow=(cwPos[playerIndex][0]+1)+'';
       tile.style.gridColumn=(cwPos[playerIndex][1]+1)+'';
 
-      var badge=document.createElement('div');
-      badge.className='sc-tile-badge';
-      badge.textContent=isCurrent?'TAP TO SCORE':isNext?'NEXT':'';
-      tile.appendChild(badge);
-
-      if(playerIndex===dealerIdx){
-        var dl=document.createElement('div');dl.className='sc-tile-dealer';dl.textContent='DEALER';tile.appendChild(dl);
+      if(done){
+        var tick=document.createElement('div');
+        var s=scored[playerIndex];
+        tick.className='sc-tile-tick'+(s==='bust'?' bust':'');
+        tick.textContent=s==='bust'?'\u2713 BUST':'\u2713 +'+s;
+        var tickEl=tick;
+      } else {
+        var badge=document.createElement('div');
+        badge.className='sc-tile-badge';
+        badge.textContent='TAP TO SCORE';
+        tile.appendChild(badge);
       }
 
       var fs=nameFontSize(p.name,tileW,28,13);
@@ -728,7 +704,7 @@ function renderGrid(){
       var rank=sorted.indexOf(p)+1;
       var suffix=rank===1?'st':rank===2?'nd':rank===3?'rd':'th';
       var posEl=document.createElement('div');
-      posEl.style.cssText='font-family:Cinzel,serif;font-weight:700;color:rgba(255,255,255,0.55);text-align:center;position:relative;z-index:1;margin-top:4px;letter-spacing:1px;line-height:1;';
+      posEl.style.cssText='font-family:Cinzel,serif;font-weight:700;color:rgba(255,255,255,0.6);text-align:center;position:relative;z-index:1;margin-top:4px;letter-spacing:1px;line-height:1;';
       posEl.style.fontSize=Math.round(fs*0.75)+'px';
       posEl.textContent=rank+suffix;
       if(rank===1&&n>1&&sorted[0].score>sorted[1].score)posEl.style.color='#ffd23f';
@@ -736,37 +712,40 @@ function renderGrid(){
       var sub=document.createElement('div');
       sub.className='sc-tile-sub';
       var toTarget=Math.max(0,WINNING-p.score);
-      if(toTarget===0){sub.textContent='★ '+WINNING+' REACHED';sub.style.color='#ffd23f';}
+      if(toTarget===0){sub.textContent='\u2605 '+WINNING+' REACHED';sub.style.color='#ffd23f';}
       else{sub.textContent='Need '+toTarget+' more';}
 
       tile.appendChild(nameEl);tile.appendChild(scoreEl);tile.appendChild(posEl);tile.appendChild(sub);
+      if(done)tile.appendChild(tickEl);
 
-      if(p.last!==null){
+      if(!done&&p.last!==null){
         var last=document.createElement('div');last.className='sc-tile-last';
         last.textContent=p.last==='bust'?'last round: bust':'last round: +'+p.last;
         tile.appendChild(last);
       }
 
-      var opened=false;
-      tile.addEventListener('touchend',function(e){e.preventDefault();if(isCurrent){opened=true;openScoreModal(playerIndex);}},{passive:false});
-      tile.addEventListener('click',function(){if(isCurrent&&!opened)openScoreModal(playerIndex);opened=false;});
+      function tap(){
+        if(done){showToast(esc(p.name)+' has already scored this round \u2014 use Undo to change it');return;}
+        openScoreModal(playerIndex);
+      }
+      var touched=false;
+      tile.addEventListener('touchend',function(e){e.preventDefault();touched=true;tap();},{passive:false});
+      tile.addEventListener('click',function(){if(!touched)tap();touched=false;});
       grid.appendChild(tile);
     })(pos);
   }
   saveActive();
-  document.getElementById('sc-round-lbl').innerHTML='ROUND '+roundNum+'<br><span style="color:'+(finalRound?'#ff9fb0':'rgba(255,255,255,0.4)')+';">'+(finalRound?'🏁 FINAL ROUND':'Race to '+WINNING)+'</span>';
+  var left=scored.filter(function(s){return s===null||s===undefined;}).length;
+  document.getElementById('sc-round-lbl').innerHTML='ROUND '+roundNum+' \u2022 '+left+' TO SCORE<br><span style="color:'+(finalRound?'#ff9fb0':'rgba(255,255,255,0.4)')+';">'+(finalRound?'\uD83C\uDFC1 FINAL ROUND':'Race to '+WINNING)+'</span>';
 }
 
 // ── SCORE MODAL ───────────────────────────────────────────────────────────────
-(function buildDenoms(){
-  var wrap=document.getElementById('sm-denoms');
-  DENOMS.forEach(function(d){
-    var col=document.createElement('div');col.className='sm-denom-col';
-    col.innerHTML='<div class="sm-denom-label">'+d+'</div><div id="sm-cnt-'+d+'" class="sm-denom-count">0</div>'
-      +'<button class="sm-plus" onclick="smAdd('+d+')">+</button>'
-      +'<button class="sm-minus" id="sm-min-'+d+'" onclick="smRemove('+d+')" disabled>&minus;</button>';
-    wrap.appendChild(col);
-  });
+(function buildPads(){
+  var ones=document.getElementById('sm-ones'),tens=document.getElementById('sm-tens');
+  for(var i=1;i<=9;i++){
+    var a=document.createElement('button');a.className='sm-key';a.textContent=i;a.setAttribute('onclick','smAdd('+i+')');ones.appendChild(a);
+    var b=document.createElement('button');b.className='sm-key tens';b.textContent=i*10;b.setAttribute('onclick','smAdd('+(i*10)+')');tens.appendChild(b);
+  }
 })();
 
 function smTotal(){
@@ -783,7 +762,6 @@ function smExpr(){
   });
   return e;
 }
-function smCount(d){var c=0;smOps.forEach(function(o){if(o.t==='add'&&o.v===d)c++;});return c;}
 function smHas(pred){for(var i=0;i<smOps.length;i++)if(pred(smOps[i]))return i;return -1;}
 
 function openScoreModal(idx,ops,undoNote){
@@ -800,11 +778,7 @@ function openScoreModal(idx,ops,undoNote){
 
 function smRefresh(){
   var total=smTotal();
-  DENOMS.forEach(function(d){
-    var c=smCount(d);
-    document.getElementById('sm-cnt-'+d).textContent=c;
-    document.getElementById('sm-min-'+d).disabled=c===0;
-  });
+  document.getElementById('sm-back-btn').disabled=smOps.length===0;
   [2,3].forEach(function(m){document.getElementById('sm-mul-'+m).classList.toggle('active',smHas(function(o){return o.t==='mul'&&o.m===m;})>=0);});
   document.getElementById('sm-bonus').classList.toggle('active',smHas(function(o){return o.t==='bonus';})>=0);
   var el=document.getElementById('sm-total');
@@ -837,7 +811,7 @@ function smRefresh(){
 }
 
 function smAdd(d){smOps.push({t:'add',v:d});smRefresh();}
-function smRemove(d){for(var i=smOps.length-1;i>=0;i--){if(smOps[i].t==='add'&&smOps[i].v===d){smOps.splice(i,1);break;}}smRefresh();}
+function smBack(){smOps.pop();smRefresh();}
 function smToggleMul(m){
   var i=smHas(function(o){return o.t==='mul'&&o.m===m;});
   if(i>=0)smOps.splice(i,1);else smOps.push({t:'mul',m:m});
@@ -865,13 +839,13 @@ function smBust(){
 function snapshotState(){
   return{
     players:players.map(function(p){return{name:p.name,score:p.score,last:p.last};}),
-    currentIdx:currentIdx,dealerIdx:dealerIdx,roundNum:roundNum,finalRound:finalRound,
+    scored:scored.slice(),roundNum:roundNum,finalRound:finalRound,
     turnPlayerIdx:null,turnEarned:0,turnWasBust:false,turnOps:[]
   };
 }
 function restoreSnapshot(s){
   players=s.players.map(function(p){return{name:p.name,score:p.score,last:p.last};});
-  currentIdx=s.currentIdx;dealerIdx=s.dealerIdx;roundNum=s.roundNum;finalRound=s.finalRound;
+  scored=(s.scored&&s.scored.length===players.length)?s.scored.slice():players.map(function(){return null;});roundNum=s.roundNum;finalRound=s.finalRound;
 }
 function updateUndoBtn(){
   var btn=document.getElementById('undo-btn');
@@ -894,32 +868,30 @@ function scorerAdvance(pIdx,earned,isBust,ops){
   turnHistory.push(snap);
   updateUndoBtn();
 
-  var n=players.length;
   if(!isBust)players[pIdx].score+=earned;
   players[pIdx].last=isBust?'bust':earned;
+  scored[pIdx]=isBust?'bust':earned;
 
-  if(!finalRound&&players[pIdx].score>=WINNING&&pIdx!==dealerIdx){
+  var roundDone=scored.every(function(s){return s!==null&&s!==undefined;});
+
+  if(!finalRound&&players[pIdx].score>=WINNING&&!roundDone){
     finalRound=true;
-    showToast('🏁 '+esc(players[pIdx].name)+' hit '+WINNING+'! Finish scoring this round.');
+    showToast('\uD83C\uDFC1 '+esc(players[pIdx].name)+' hit '+WINNING+'! Finish scoring this round.');
   }
 
-  if(pIdx===dealerIdx){
-    // Round complete
+  if(roundDone){
     var best=-1;players.forEach(function(p){if(p.score>best)best=p.score;});
     if(best>=WINNING){
       var top=players.filter(function(p){return p.score===best;});
       if(top.length===1){endGame();return;}
-      showToast('⚔️ Tie at '+best+' between '+top.map(function(p){return esc(p.name);}).join(' & ')+' — another round!');
+      showToast('\u2694\uFE0F Tie at '+best+' between '+top.map(function(p){return esc(p.name);}).join(' & ')+' \u2014 another round!');
       finalRound=true;
+    } else {
+      showToast('Round '+(roundNum+1)+' \u2014 tap a player to score');
     }
     roundNum++;
-    dealerIdx=(dealerIdx+1)%n;
-    currentIdx=(dealerIdx+1)%n;
-    renderGrid();
-    if(best<WINNING)showToast('Round '+roundNum+' — '+esc(players[dealerIdx].name)+' deals');
-    return;
+    scored=players.map(function(){return null;});
   }
-  currentIdx=(currentIdx+1)%n;
   renderGrid();
 }
 
@@ -948,7 +920,7 @@ function showToast(msg){var t=document.getElementById('toast');t.innerHTML=msg;t
 function openScoringIndex(){document.getElementById('scoring-overlay').classList.add('show');}
 function closeScoringIndex(){document.getElementById('scoring-overlay').classList.remove('show');}
 
-window.addEventListener('resize',function(){if(document.getElementById('scorer').classList.contains('active')){if(orderingPhase)renderOrderGrid();else if(dealerPickPhase)renderDealerPickGrid();else renderGrid();}});
+window.addEventListener('resize',function(){if(document.getElementById('scorer').classList.contains('active')){if(orderingPhase)renderOrderGrid();else renderGrid();}});
 
 // ── INIT ─────────────────────────────────────────────────────────────────────
 renderLeaderboard();
