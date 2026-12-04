@@ -259,11 +259,11 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
     </div>
     <div class="si-section">
       <div class="si-section-title">Winning</div>
-      <div class="si-row"><div><div class="si-combo">Race to 200</div><div class="si-note">When someone reaches the target, finish scoring the round. Highest total wins &mdash; a tie at the top plays another round.</div></div><span class="si-pts">200</span></div>
+      <div class="si-row"><div><div class="si-combo">Race to 200</div><div class="si-note">When someone reaches the target, finish scoring the round, then tap Finish Game at the top. Highest total wins &mdash; a tie at the top plays another round.</div></div><span class="si-pts">200</span></div>
     </div>
     <div style="background:rgba(90,216,255,0.08);border:1px solid rgba(90,216,255,0.22);border-radius:14px;padding:14px 16px;margin-top:8px;">
       <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:6px;">Scoring a round</div>
-      <div style="font-family:'Crimson Text',serif;font-size:15px;color:#aab;">Tap any player's tile to enter their score &mdash; in any order. Scored players dim with a tick; once everyone has scored, the next round starts and the tiles light up again.</div>
+      <div style="font-family:'Crimson Text',serif;font-size:15px;color:#aab;">Tap any player's tile at any time to add a score &mdash; no set order. Each tile shows that player's last score. Made a mistake? Use Undo.</div>
     </div>
     <button onclick="closeScoringIndex()" class="btn btn-holo" style="width:100%;margin-top:24px;padding:18px;border-radius:16px;font-size:17px;letter-spacing:3px;">&larr; BACK</button>
   </div>
@@ -407,7 +407,7 @@ function renderResume(){
   var g=loadActive(),card=document.getElementById('resume-card');
   if(!g||!g.players||!g.players.length){card.style.display='none';return;}
   var lead=g.players.slice().sort(function(a,b){return b.score-a.score;})[0];
-  var sub='Round '+g.roundNum+' \u2022 '+g.players.length+' players';
+  var sub=g.players.length+' players \u2022 race to '+(g.WINNING||200);
   if(lead.score>0)sub+=' \u2022 '+lead.name+' leads on '+lead.score;
   document.getElementById('resume-sub').textContent=sub;
   card.style.display='block';
@@ -426,8 +426,7 @@ function resumeGame(){
   updateUndoBtnHidden(false);
   updateUndoBtn();
   renderGrid();
-  var left=scored.filter(function(s){return s===null;}).length;
-  var wbMsg='Welcome back \u2014 Round '+roundNum+', '+left+' still to score';
+  var wbMsg='Welcome back \u2014 tap any player to score';
   setTimeout(function(){showToast(wbMsg);},200);
 }
 
@@ -640,7 +639,7 @@ function renderGrid(){
   for(var pos=0;pos<n;pos++){
     (function(playerIndex){
       var p=players[playerIndex];
-      var done=scored[playerIndex]!==null&&scored[playerIndex]!==undefined;
+      var done=false;
       var tile=document.createElement('div');
       tile.className='sc-tile'+(done?' done':'');
       tile.style.background=TILE_COLORS[playerIndex%TILE_COLORS.length];
@@ -654,10 +653,6 @@ function renderGrid(){
         tick.textContent=s==='bust'?'\u2713 BUST':'\u2713 +'+s;
         var tickEl=tick;
       } else {
-        var badge=document.createElement('div');
-        badge.className='sc-tile-badge';
-        badge.textContent='TAP TO SCORE';
-        tile.appendChild(badge);
       }
 
       var fs=nameFontSize(p.name,tileW,28,13);
@@ -669,7 +664,7 @@ function renderGrid(){
       scoreEl.style.fontSize=Math.min(48,Math.floor(tileW*0.22))+'px';
       scoreEl.textContent=p.score.toLocaleString();
 
-      var rank=sorted.indexOf(p)+1;
+      var rank=players.filter(function(q){return q.score>p.score;}).length+1;
       var suffix=rank===1?'st':rank===2?'nd':rank===3?'rd':'th';
       var posEl=document.createElement('div');
       posEl.style.cssText='font-family:Cinzel,serif;font-weight:700;color:rgba(255,255,255,0.6);text-align:center;position:relative;z-index:1;margin-top:4px;letter-spacing:1px;line-height:1;';
@@ -688,12 +683,11 @@ function renderGrid(){
 
       if(!done&&p.last!==null){
         var last=document.createElement('div');last.className='sc-tile-last';
-        last.textContent=p.last==='bust'?'last round: bust':'last round: +'+p.last;
+        last.textContent=p.last==='bust'?'last: bust':'last: +'+p.last;
         tile.appendChild(last);
       }
 
       function tap(){
-        if(done){showToast(esc(p.name)+' has already scored this round \u2014 use Undo to change it');return;}
         openScoreModal(playerIndex);
       }
       var touched=false;
@@ -703,8 +697,13 @@ function renderGrid(){
     })(pos);
   }
   saveActive();
-  var left=scored.filter(function(s){return s===null||s===undefined;}).length;
-  document.getElementById('sc-round-lbl').innerHTML='ROUND '+roundNum+' \u2022 '+left+' TO SCORE<br><span style="color:'+(finalRound?'#ff9fb0':'rgba(255,255,255,0.4)')+';">'+(finalRound?'\uD83C\uDFC1 FINAL ROUND':'Race to '+WINNING)+'</span>';
+  var lbl=document.getElementById('sc-round-lbl');
+  var anyHit=players.some(function(q){return q.score>=WINNING;});
+  if(anyHit){
+    lbl.innerHTML='<button onclick="finishGame()" style="background:var(--holo);border:2px solid var(--gold);border-radius:10px;color:var(--navy);font-family:Cinzel,serif;font-weight:900;font-size:12px;letter-spacing:1.5px;padding:7px 12px;box-shadow:0 0 16px rgba(255,210,63,0.45);">\uD83C\uDFC1 FINISH GAME</button>';
+  } else {
+    lbl.innerHTML='RACE TO '+WINNING+'<br><span style="color:rgba(255,255,255,0.4);">tap any player</span>';
+  }
 }
 
 // ── SCORE MODAL ───────────────────────────────────────────────────────────────
@@ -817,31 +816,26 @@ function scorerAdvance(pIdx,earned,isBust,ops){
   turnHistory.push(snap);
   updateUndoBtn();
 
+  var wasHit=players.some(function(q){return q.score>=WINNING;});
   if(!isBust)players[pIdx].score+=earned;
   players[pIdx].last=isBust?'bust':earned;
-  scored[pIdx]=isBust?'bust':earned;
 
-  var roundDone=scored.every(function(s){return s!==null&&s!==undefined;});
-
-  if(!finalRound&&players[pIdx].score>=WINNING&&!roundDone){
-    finalRound=true;
-    showToast('\uD83C\uDFC1 '+esc(players[pIdx].name)+' hit '+WINNING+'! Finish scoring this round.');
-  }
-
-  if(roundDone){
-    var best=-1;players.forEach(function(p){if(p.score>best)best=p.score;});
-    if(best>=WINNING){
-      var top=players.filter(function(p){return p.score===best;});
-      if(top.length===1){endGame();return;}
-      showToast('\u2694\uFE0F Tie at '+best+' between '+top.map(function(p){return esc(p.name);}).join(' & ')+' \u2014 another round!');
-      finalRound=true;
-    } else {
-      showToast('Round '+(roundNum+1)+' \u2014 tap a player to score');
-    }
-    roundNum++;
-    scored=players.map(function(){return null;});
+  if(!wasHit&&players[pIdx].score>=WINNING){
+    showToast('\uD83C\uDFC1 '+esc(players[pIdx].name)+' hit '+WINNING+'! Finish the round, then tap Finish Game.');
   }
   renderGrid();
+}
+
+// Ends the game once someone has reached the target; a tie at the top keeps it going
+function finishGame(){
+  var best=-1;players.forEach(function(p){if(p.score>best)best=p.score;});
+  if(best<WINNING){showToast('Nobody has reached '+WINNING+' yet');return;}
+  var top=players.filter(function(p){return p.score===best;});
+  if(top.length>1){
+    showToast('\u2694\uFE0F Tie at '+best+' between '+top.map(function(p){return esc(p.name);}).join(' & ')+' \u2014 play another round!');
+    return;
+  }
+  endGame();
 }
 
 function endGame(){
