@@ -82,26 +82,13 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 .score-modal-box{position:relative;background:linear-gradient(160deg,#121236,#0b0a20);border-radius:28px;padding:24px 18px 20px;max-width:390px;width:95%;max-height:96vh;overflow-y:auto;box-shadow:0 28px 80px rgba(0,0,0,0.9);border:2px solid rgba(255,210,63,0.55);outline:2px solid rgba(90,216,255,0.25);outline-offset:3px;}
 .sm-player{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:#fff;text-align:center;margin-bottom:4px;letter-spacing:1px;}
 .sm-prev{font-family:'Crimson Text',serif;font-size:14px;color:rgba(255,255,255,0.45);text-align:center;margin-bottom:12px;font-style:italic;}
-.sm-total{font-family:'Cinzel',serif;font-size:60px;font-weight:900;color:var(--gold);-webkit-text-stroke:2px var(--red);paint-order:stroke fill;text-shadow:4px 4px 0 var(--navy),0 0 40px rgba(255,210,63,0.3);line-height:1;text-align:center;margin-bottom:6px;transition:all 0.15s;}
+.sm-total{font-family:'Cinzel',serif;font-size:64px;font-weight:900;color:var(--gold);-webkit-text-stroke:2px var(--red);paint-order:stroke fill;text-shadow:4px 4px 0 var(--navy),0 0 40px rgba(255,210,63,0.3);line-height:1;text-align:center;margin-bottom:6px;transition:all 0.15s;}
 .sm-total.zero{color:#333;-webkit-text-stroke:0;text-shadow:none;}
-.sm-breakdown{font-family:'Crimson Text',serif;font-size:15px;color:var(--sky);font-style:italic;text-align:center;min-height:20px;margin-bottom:10px;word-break:break-word;}
-.sm-pads{display:flex;gap:10px;margin-bottom:8px;}
-.sm-pad{flex:1;}
-.sm-pad-lbl{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:#99a;text-align:center;margin-bottom:5px;text-transform:uppercase;}
-.sm-pad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
-.sm-key{padding:13px 0;border-radius:11px;font-family:'Cinzel',serif;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2a5fc0,#46a8e8);box-shadow:0 3px 0 var(--navy);transition:transform 0.08s;}
-.sm-key.tens{background:linear-gradient(135deg,#5a2a8a,#a879f0);}
+.sm-dial{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.sm-key{padding:15px 0;border-radius:14px;font-family:'Cinzel',serif;font-size:26px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2a5fc0,#46a8e8);box-shadow:0 3px 0 var(--navy);transition:transform 0.08s;}
 .sm-key:active{transform:scale(0.92);}
-.sm-hundred{width:100%;padding:12px 0;margin-bottom:10px;border-radius:12px;font-family:'Cinzel',serif;font-size:19px;font-weight:900;letter-spacing:2px;color:var(--navy);background:var(--holo);border:2px solid var(--gold);box-shadow:0 3px 0 var(--navy);}
-.sm-hundred:active{transform:scale(0.97);}
-.sm-denom-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
-.sm-denom-label{font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:1px;}
-.sm-denom-count{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:#fff;min-height:30px;line-height:30px;text-align:center;}
-.sm-plus{width:100%;padding:14px 0;border-radius:12px;font-size:22px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2a5fc0,#46a8e8);border:none;transition:transform 0.1s;box-shadow:0 3px 0 var(--navy);}
-.sm-plus:active{transform:scale(0.92);}
-.sm-minus{width:100%;padding:8px 0;border-radius:10px;font-size:18px;color:#889;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);}
-.sm-minus:disabled{opacity:0.2;}
-.sm-minus:active:not(:disabled){background:rgba(255,80,80,0.15);color:#f88;}
+.sm-key.fn{font-size:14px;letter-spacing:2px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);color:#ccd;box-shadow:none;}
+.sm-key.fn.clr{color:#f99;background:rgba(255,80,80,0.08);border-color:rgba(255,80,80,0.2);}
 .sm-actions{display:flex;gap:10px;margin-top:8px;}
 
 /* Rules overlay */
@@ -245,17 +232,8 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
     <div class="sm-player" id="sm-name"></div>
     <div class="sm-prev" id="sm-prev"></div>
     <div id="sm-total" class="sm-total zero">0</div>
-    <div id="sm-breakdown" class="sm-breakdown">&nbsp;</div>
     <div id="sm-target" style="width:100%;padding:11px 14px;border-radius:14px;font-family:'Cinzel',serif;font-size:14px;font-weight:700;text-align:center;letter-spacing:1px;margin-bottom:12px;min-height:40px;display:flex;align-items:center;justify-content:center;transition:all 0.25s;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;"></div>
-    <div class="sm-pads">
-      <div class="sm-pad"><div class="sm-pad-lbl">Ones</div><div class="sm-pad-grid" id="sm-ones"></div></div>
-      <div class="sm-pad"><div class="sm-pad-lbl">Tens</div><div class="sm-pad-grid" id="sm-tens"></div></div>
-    </div>
-    <button class="sm-hundred" onclick="smAdd(100)">+100</button>
-    <div style="display:flex;gap:8px;margin-bottom:10px;">
-      <button id="sm-back-btn" onclick="smBack()" style="flex:1;padding:9px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#ccd;font-size:12px;font-family:'Cinzel',serif;letter-spacing:2px;">&#9003; REMOVE LAST</button>
-      <button onclick="smClear()" style="flex:1;padding:9px;border-radius:10px;background:rgba(255,80,80,0.08);border:1px solid rgba(255,80,80,0.18);color:#c77;font-size:12px;font-family:'Cinzel',serif;letter-spacing:2px;">CLEAR</button>
-    </div>
+    <div class="sm-dial" id="sm-dial"></div>
     <div class="sm-actions">
       <button onclick="smCancel()" style="flex:1;padding:14px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#ccc;font-size:14px;font-family:'Cinzel',serif;letter-spacing:1px;">Cancel</button>
       <button onclick="smBust()" style="flex:1;padding:14px;border-radius:14px;background:linear-gradient(135deg,#8a1020,#e63946);border:none;color:#fff;font-size:16px;font-family:'Cinzel',serif;font-weight:700;letter-spacing:2px;box-shadow:0 4px 18px rgba(230,57,70,0.4);">BUST</button>
@@ -308,7 +286,7 @@ var setupPlayerCount=4,setupTargetScore=200,setupNames=[];
 
 // Score modal: ordered list of operations so ×2 / ×3 apply to what came before
 // {t:'add',v:n} | {t:'mul',m:2|3} | {t:'bonus'}
-var smOps=[];
+var smEntry=''; // digits typed on the dial pad
 var smPlayerIdx=-1;
 
 // Tile colours — deep tones of the card-fan palette
@@ -730,33 +708,24 @@ function renderGrid(){
 }
 
 // ── SCORE MODAL ───────────────────────────────────────────────────────────────
-(function buildPads(){
-  var ones=document.getElementById('sm-ones'),tens=document.getElementById('sm-tens');
-  for(var i=1;i<=9;i++){
-    var a=document.createElement('button');a.className='sm-key';a.textContent=i;a.setAttribute('onclick','smAdd('+i+')');ones.appendChild(a);
-    var b=document.createElement('button');b.className='sm-key tens';b.textContent=i*10;b.setAttribute('onclick','smAdd('+(i*10)+')');tens.appendChild(b);
-  }
+(function buildDial(){
+  var dial=document.getElementById('sm-dial');
+  ['1','2','3','4','5','6','7','8','9','C','0','\u232B'].forEach(function(k){
+    var b=document.createElement('button');b.className='sm-key';
+    if(k==='C'){b.className+=' fn clr';b.textContent='CLEAR';b.onclick=smClear;}
+    else if(k==='\u232B'){b.className+=' fn';b.innerHTML='&#9003;';b.style.fontSize='22px';b.id='sm-back-btn';b.onclick=smBack;}
+    else{b.textContent=k;b.onclick=function(){smDigit(k);};}
+    dial.appendChild(b);
+  });
 })();
 
-function smTotal(){
-  var t=0;
-  smOps.forEach(function(o){if(o.t==='add')t+=o.v;else if(o.t==='mul')t*=o.m;else if(o.t==='bonus')t+=15;});
-  return t;
-}
-function smExpr(){
-  var e='',hasAdd=false;
-  smOps.forEach(function(o){
-    if(o.t==='add'){e=e?e+' + '+o.v:''+o.v;hasAdd=true;}
-    else if(o.t==='mul'){e=(e?(e.indexOf(' ')>=0?'('+e+')':e):'0')+' × '+o.m;}
-    else if(o.t==='bonus'){e=e?e+' + 15 Flip 7':'15 Flip 7';}
-  });
-  return e;
-}
-function smHas(pred){for(var i=0;i<smOps.length;i++)if(pred(smOps[i]))return i;return -1;}
+function smTotal(){return parseInt(smEntry,10)||0;}
 
 function openScoreModal(idx,ops,undoNote){
   smPlayerIdx=idx;
-  smOps=ops?ops.map(function(o){return Object.assign({},o);}):[];
+  if(typeof ops==='string')smEntry=ops;
+  else if(ops&&ops.length){var s=0;ops.forEach(function(o){if(o.t==='add')s+=o.v;else if(o.t==='mul')s*=o.m;else if(o.t==='bonus')s+=15;});smEntry=s?String(s):'';}
+  else smEntry='';
   var p=players[idx];
   document.getElementById('sm-name').textContent=p.name;
   var prev=p.score>0?'Current score: '+p.score.toLocaleString():'No score yet';
@@ -768,12 +737,10 @@ function openScoreModal(idx,ops,undoNote){
 
 function smRefresh(){
   var total=smTotal();
-  document.getElementById('sm-back-btn').disabled=smOps.length===0;
+  document.getElementById('sm-back-btn').disabled=smEntry.length===0;
   var el=document.getElementById('sm-total');
   el.textContent=total;
   el.className=total>0?'sm-total':'sm-total zero';
-  var ex=smExpr();
-  document.getElementById('sm-breakdown').textContent=ex&&ex!==String(total)?ex+' = '+total:' ';
   document.getElementById('sm-save-btn').disabled=total===0;
 
   var tgt=document.getElementById('sm-target');
@@ -798,25 +765,19 @@ function smRefresh(){
   tgt.textContent=txt;tgt.style.background=bg;tgt.style.borderColor=bdr;
 }
 
-function smAdd(d){smOps.push({t:'add',v:d});smRefresh();}
-function smBack(){smOps.pop();smRefresh();}
-function smToggleMul(m){
-  var i=smHas(function(o){return o.t==='mul'&&o.m===m;});
-  if(i>=0)smOps.splice(i,1);else smOps.push({t:'mul',m:m});
-  smRefresh();
+function smDigit(d){
+  if(smEntry.length>=3)return;          // max 999
+  if(smEntry==='0')smEntry='';          // no leading zeros
+  smEntry+=d;smRefresh();
 }
-function smToggleBonus(){
-  var i=smHas(function(o){return o.t==='bonus';});
-  if(i>=0)smOps.splice(i,1);else smOps.push({t:'bonus'});
-  smRefresh();
-}
-function smClear(){smOps=[];smRefresh();}
+function smBack(){smEntry=smEntry.slice(0,-1);smRefresh();}
+function smClear(){smEntry='';smRefresh();}
 function smCancel(){document.getElementById('score-modal').classList.remove('show');}
 function smSave(){
   var total=smTotal();
   if(total<=0){showToast('Add some points first');return;}
   document.getElementById('score-modal').classList.remove('show');
-  scorerAdvance(smPlayerIdx,total,false,smOps.slice());
+  scorerAdvance(smPlayerIdx,total,false,smEntry);
 }
 function smBust(){
   document.getElementById('score-modal').classList.remove('show');
@@ -852,7 +813,7 @@ function scorerUndo(){
 // ── ADVANCE ───────────────────────────────────────────────────────────────────
 function scorerAdvance(pIdx,earned,isBust,ops){
   var snap=snapshotState();
-  snap.turnPlayerIdx=pIdx;snap.turnEarned=isBust?0:earned;snap.turnWasBust=isBust;snap.turnOps=ops||[];
+  snap.turnPlayerIdx=pIdx;snap.turnEarned=isBust?0:earned;snap.turnWasBust=isBust;snap.turnOps=ops||'';
   turnHistory.push(snap);
   updateUndoBtn();
 
