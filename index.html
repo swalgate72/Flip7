@@ -102,11 +102,6 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 .sm-minus{width:100%;padding:8px 0;border-radius:10px;font-size:18px;color:#889;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);}
 .sm-minus:disabled{opacity:0.2;}
 .sm-minus:active:not(:disabled){background:rgba(255,80,80,0.15);color:#f88;}
-.sm-mults{display:flex;gap:8px;margin-bottom:10px;}
-.sm-mult{flex:1;padding:12px 0;border-radius:12px;font-family:'Cinzel',serif;font-size:20px;font-weight:900;letter-spacing:1px;color:var(--gold);background:rgba(255,210,63,0.08);border:2px solid rgba(255,210,63,0.35);transition:all 0.15s;}
-.sm-mult.active{background:var(--gold);color:var(--navy);border-color:var(--red);box-shadow:0 0 18px rgba(255,210,63,0.5);}
-.sm-bonus{flex:1.4;font-size:14px;color:#ffd3ec;background:rgba(255,122,192,0.08);border-color:rgba(255,122,192,0.4);}
-.sm-bonus.active{background:var(--holo);color:var(--navy);border-color:var(--gold);box-shadow:0 0 18px rgba(255,122,192,0.5);}
 .sm-actions{display:flex;gap:10px;margin-top:8px;}
 
 /* Rules overlay */
@@ -257,11 +252,6 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
       <div class="sm-pad"><div class="sm-pad-lbl">Tens</div><div class="sm-pad-grid" id="sm-tens"></div></div>
     </div>
     <button class="sm-hundred" onclick="smAdd(100)">+100</button>
-    <div class="sm-mults">
-      <button class="sm-mult" id="sm-mul-2" onclick="smToggleMul(2)">&times;2</button>
-      <button class="sm-mult" id="sm-mul-3" onclick="smToggleMul(3)">&times;3</button>
-      <button class="sm-mult sm-bonus" id="sm-bonus" onclick="smToggleBonus()">FLIP 7 +15</button>
-    </div>
     <div style="display:flex;gap:8px;margin-bottom:10px;">
       <button id="sm-back-btn" onclick="smBack()" style="flex:1;padding:9px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#ccd;font-size:12px;font-family:'Cinzel',serif;letter-spacing:2px;">&#9003; REMOVE LAST</button>
       <button onclick="smClear()" style="flex:1;padding:9px;border-radius:10px;background:rgba(255,80,80,0.08);border:1px solid rgba(255,80,80,0.18);color:#c77;font-size:12px;font-family:'Cinzel',serif;letter-spacing:2px;">CLEAR</button>
@@ -280,9 +270,9 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
     <h2 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;letter-spacing:3px;color:#fff;text-align:center;margin-bottom:28px;">SCORING</h2>
     <div class="si-section">
       <div class="si-section-title">Order to add up</div>
-      <div class="si-row"><div><div class="si-combo">1. Number cards</div><div class="si-note">Add the face values (0&ndash;12) using +10, +5, +1</div></div><span class="si-pts">sum</span></div>
-      <div class="si-row"><div><div class="si-combo">2. Multiplier</div><div class="si-note">Tap &times;2 (or &times;3) &mdash; multiplies everything entered so far</div></div><span class="si-pts">&times;2 / &times;3</span></div>
-      <div class="si-row"><div><div class="si-combo">3. Modifier cards</div><div class="si-note">Then add +2, +4, +6, +8, +10 cards &mdash; not multiplied</div></div><span class="si-pts">+2 to +10</span></div>
+      <div class="si-row"><div><div class="si-combo">1. Number cards</div><div class="si-note">Add up the face values (0&ndash;12) of your number cards</div></div><span class="si-pts">sum</span></div>
+      <div class="si-row"><div><div class="si-combo">2. Multiplier</div><div class="si-note">A &times;2 card doubles your number-card total</div></div><span class="si-pts">&times;2</span></div>
+      <div class="si-row"><div><div class="si-combo">3. Modifier cards</div><div class="si-note">Then add any +2 to +10 cards &mdash; these aren't doubled</div></div><span class="si-pts">+2 to +10</span></div>
       <div class="si-row"><div><div class="si-combo">4. Flip 7 bonus</div><div class="si-note">Seven different number cards in one round</div></div><span class="si-pts">+15</span></div>
     </div>
     <div class="si-section">
@@ -779,8 +769,6 @@ function openScoreModal(idx,ops,undoNote){
 function smRefresh(){
   var total=smTotal();
   document.getElementById('sm-back-btn').disabled=smOps.length===0;
-  [2,3].forEach(function(m){document.getElementById('sm-mul-'+m).classList.toggle('active',smHas(function(o){return o.t==='mul'&&o.m===m;})>=0);});
-  document.getElementById('sm-bonus').classList.toggle('active',smHas(function(o){return o.t==='bonus';})>=0);
   var el=document.getElementById('sm-total');
   el.textContent=total;
   el.className=total>0?'sm-total':'sm-total zero';
