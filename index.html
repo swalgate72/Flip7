@@ -92,6 +92,20 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 .sm-actions{display:flex;gap:10px;margin-top:8px;}
 
 /* Rules overlay */
+#history-overlay{display:none;position:fixed;inset:0;z-index:250;background:linear-gradient(160deg,#0c0b24,#141238);flex-direction:column;}
+#history-overlay.show{display:flex;}
+.hist-tabs{display:flex;gap:6px;margin-bottom:14px;}
+.hist-tab{flex:1;padding:10px;border-radius:10px;font-family:'Cinzel',serif;font-size:12px;letter-spacing:1.5px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#99a;}
+.hist-tab.active{background:rgba(90,216,255,0.16);border-color:var(--cyan);color:#bdf0ff;}
+.hist-row{display:flex;align-items:center;gap:10px;width:100%;padding:12px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);margin-bottom:6px;text-align:left;color:#ddd;}
+.hist-row:active{background:rgba(90,216,255,0.12);}
+.hist-num{font-family:'Cinzel',serif;font-size:11px;color:#778;width:30px;flex-shrink:0;}
+.hist-name{flex:1;min-width:0;font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hist-val{font-family:'Cinzel',serif;font-size:17px;font-weight:900;color:var(--gold);min-width:52px;text-align:right;}
+.hist-val.bust{color:#ff8a9a;font-size:13px;letter-spacing:1px;}
+.hist-run{font-family:'Crimson Text',serif;font-size:13px;color:#889;font-style:italic;min-width:50px;text-align:right;}
+.hist-edit{font-size:14px;color:var(--cyan);opacity:0.7;}
+.hist-group{font-family:'Cinzel',serif;font-size:13px;letter-spacing:2px;color:var(--cyan);display:flex;justify-content:space-between;margin:16px 2px 8px;padding-bottom:5px;border-bottom:1px solid rgba(90,216,255,0.25);}
 #scoring-overlay{display:none;position:fixed;inset:0;z-index:600;background:linear-gradient(160deg,#0c0b24,#141238);overflow-y:auto;}
 #scoring-overlay.show{display:block;}
 .si-section{margin-bottom:20px;}
@@ -197,7 +211,10 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 <!-- SCORER: full screen tile grid -->
 <div id="scorer" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:rgba(0,0,0,0.45);backdrop-filter:blur(8px);flex-shrink:0;z-index:10;border-bottom:2px solid transparent;border-image:var(--holo) 1;">
-    <button onclick="showScreen('mode-select')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#889;padding:6px 14px;font-size:13px;">Quit</button>
+    <div style="display:flex;gap:6px;">
+      <button onclick="showScreen('mode-select')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#889;padding:6px 12px;font-size:13px;">Quit</button>
+      <button id="history-btn" onclick="openHistory()" style="background:rgba(90,216,255,0.1);border:1px solid rgba(90,216,255,0.3);border-radius:8px;color:var(--cyan);padding:6px 10px;font-size:13px;font-family:'Cinzel',serif;letter-spacing:1px;">History</button>
+    </div>
     <div id="sc-round-lbl" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.6);text-align:center;"></div>
     <button id="undo-btn" onclick="scorerUndo()" style="background:rgba(255,210,63,0.12);border:1px solid rgba(255,210,63,0.3);border-radius:8px;color:var(--gold);padding:6px 12px;font-size:13px;font-family:'Cinzel',serif;letter-spacing:1px;opacity:0.3;transition:opacity 0.2s;display:flex;align-items:center;gap:5px;" disabled><span style="font-size:16px;">&#8592;</span> Undo</button>
   </div>
@@ -234,11 +251,30 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
     <div id="sm-total" class="sm-total zero">0</div>
     <div id="sm-target" style="width:100%;padding:11px 14px;border-radius:14px;font-family:'Cinzel',serif;font-size:14px;font-weight:700;text-align:center;letter-spacing:1px;margin-bottom:12px;min-height:40px;display:flex;align-items:center;justify-content:center;transition:all 0.25s;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;"></div>
     <div class="sm-dial" id="sm-dial"></div>
+    <button id="sm-delete-btn" onclick="smDelete()" style="display:none;width:100%;margin-bottom:10px;padding:10px;border-radius:12px;background:rgba(255,80,80,0.08);border:1px solid rgba(255,80,80,0.25);color:#f99;font-size:12px;font-family:'Cinzel',serif;letter-spacing:2px;">&#128465; DELETE THIS SCORE</button>
     <div class="sm-actions">
       <button onclick="smCancel()" style="flex:1;padding:14px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#ccc;font-size:14px;font-family:'Cinzel',serif;letter-spacing:1px;">Cancel</button>
       <button onclick="smBust()" style="flex:1;padding:14px;border-radius:14px;background:linear-gradient(135deg,#8a1020,#e63946);border:none;color:#fff;font-size:16px;font-family:'Cinzel',serif;font-weight:700;letter-spacing:2px;box-shadow:0 4px 18px rgba(230,57,70,0.4);">BUST</button>
       <button onclick="smSave()" id="sm-save-btn" class="btn-holo" style="flex:1;padding:14px;border-radius:14px;font-size:16px;font-family:'Cinzel',serif;letter-spacing:2px;" disabled>SAVE</button>
     </div>
+  </div>
+</div>
+
+<!-- HISTORY OVERLAY -->
+<div id="history-overlay">
+  <div id="hist-scroll" style="flex:1;overflow-y:auto;">
+    <div style="max-width:480px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 18px 16px;">
+      <h2 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;letter-spacing:3px;color:#fff;text-align:center;margin-bottom:4px;">HISTORY</h2>
+      <div style="font-family:'Crimson Text',serif;font-style:italic;color:#889;text-align:center;font-size:14px;margin-bottom:16px;">Tap a score to change or delete it</div>
+      <div class="hist-tabs">
+        <button class="hist-tab" id="hist-tab-order" onclick="setHistView('order')">In Order</button>
+        <button class="hist-tab" id="hist-tab-player" onclick="setHistView('player')">By Player</button>
+      </div>
+      <div id="hist-list"></div>
+    </div>
+  </div>
+  <div style="padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(0,0,0,0.35);">
+    <button onclick="closeHistory()" class="btn btn-holo" style="display:block;width:100%;max-width:444px;margin:0 auto;padding:16px;border-radius:16px;font-size:17px;letter-spacing:3px;">&larr; BACK</button>
   </div>
 </div>
 
@@ -263,7 +299,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
     </div>
     <div style="background:rgba(90,216,255,0.08);border:1px solid rgba(90,216,255,0.22);border-radius:14px;padding:14px 16px;margin-top:8px;">
       <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:6px;">Scoring a round</div>
-      <div style="font-family:'Crimson Text',serif;font-size:15px;color:#aab;">Tap any player's tile at any time to add a score &mdash; no set order. Each tile shows that player's last score. Made a mistake? Use Undo.</div>
+      <div style="font-family:'Crimson Text',serif;font-size:15px;color:#aab;">Tap any player's tile at any time to add a score &mdash; no set order. Each tile shows that player's last score. Made a mistake? Use Undo, or open History to change any earlier score.</div>
     </div>
     <button onclick="closeScoringIndex()" class="btn btn-holo" style="width:100%;margin-top:24px;padding:18px;border-radius:16px;font-size:17px;letter-spacing:3px;">&larr; BACK</button>
   </div>
@@ -286,6 +322,9 @@ var setupPlayerCount=4,setupTargetScore=200,setupNames=[];
 
 // Score modal: ordered list of operations so ×2 / ×3 apply to what came before
 // {t:'add',v:n} | {t:'mul',m:2|3} | {t:'bonus'}
+var scoreLog=[];   // every score in the order entered: {p: playerIndex, v: points or 'bust'}
+var smEditIdx=-1; // index into scoreLog while editing from History
+var histView='order';
 var smEntry=''; // digits typed on the dial pad
 var smPlayerIdx=-1;
 
@@ -397,7 +436,7 @@ function saveActive(){
   if(!gameLive)return;
   try{localStorage.setItem(ACTIVE_KEY,JSON.stringify({
     players:players,scored:scored,roundNum:roundNum,
-    finalRound:finalRound,WINNING:WINNING,turnHistory:turnHistory,savedAt:Date.now()
+    finalRound:finalRound,WINNING:WINNING,turnHistory:turnHistory,scoreLog:scoreLog,savedAt:Date.now()
   }));}catch(e){}
 }
 function loadActive(){try{var d=localStorage.getItem(ACTIVE_KEY);return d?JSON.parse(d):null;}catch(e){return null;}}
@@ -419,6 +458,9 @@ function resumeGame(){
   players=g.players;roundNum=g.roundNum;
   scored=(g.scored&&g.scored.length===players.length)?g.scored:players.map(function(){return null;});
   finalRound=g.finalRound;WINNING=g.WINNING;turnHistory=g.turnHistory||[];
+  // games saved before History existed: rebuild the log from the undo stack
+  scoreLog=g.scoreLog||turnHistory.filter(function(h){return h.turnPlayerIdx!==null&&h.turnPlayerIdx!==undefined&&!h.kind;})
+    .map(function(h){return{p:h.turnPlayerIdx,v:h.turnWasBust?'bust':h.turnEarned};});
   orderingPhase=false;gameLive=true;
   document.getElementById('order-banner').style.display='none';
   document.getElementById('order-confirm-bar').style.display='none';
@@ -528,6 +570,7 @@ function confirmTileOrder(){
   gameLive=true;
   scored=players.map(function(){return null;});
   turnHistory=[];
+  scoreLog=[];
   updateUndoBtnHidden(false);
   updateUndoBtn();
   document.getElementById('order-banner').style.display='none';
@@ -700,7 +743,7 @@ function renderGrid(){
   var lbl=document.getElementById('sc-round-lbl');
   var anyHit=players.some(function(q){return q.score>=WINNING;});
   if(anyHit){
-    lbl.innerHTML='<button onclick="finishGame()" style="background:var(--holo);border:2px solid var(--gold);border-radius:10px;color:var(--navy);font-family:Cinzel,serif;font-weight:900;font-size:12px;letter-spacing:1.5px;padding:7px 12px;box-shadow:0 0 16px rgba(255,210,63,0.45);">\uD83C\uDFC1 FINISH GAME</button>';
+    lbl.innerHTML='<button onclick="finishGame()" style="background:var(--holo);border:2px solid var(--gold);border-radius:10px;color:var(--navy);font-family:Cinzel,serif;font-weight:900;font-size:12px;letter-spacing:1.5px;padding:7px 12px;box-shadow:0 0 16px rgba(255,210,63,0.45);">\uD83C\uDFC1 FINISH</button>';
   } else {
     lbl.innerHTML='RACE TO '+WINNING+'<br><span style="color:rgba(255,255,255,0.4);">tap any player</span>';
   }
@@ -722,6 +765,8 @@ function smTotal(){return parseInt(smEntry,10)||0;}
 
 function openScoreModal(idx,ops,undoNote){
   smPlayerIdx=idx;
+  smEditIdx=-1;
+  document.getElementById('sm-delete-btn').style.display='none';
   if(typeof ops==='string')smEntry=ops;
   else if(ops&&ops.length){var s=0;ops.forEach(function(o){if(o.t==='add')s+=o.v;else if(o.t==='mul')s*=o.m;else if(o.t==='bonus')s+=15;});smEntry=s?String(s):'';}
   else smEntry='';
@@ -744,7 +789,9 @@ function smRefresh(){
 
   var tgt=document.getElementById('sm-target');
   var p=players[smPlayerIdx];
-  var newScore=p.score+total;
+  var base=p.score;
+  if(smEditIdx>=0&&scoreLog[smEditIdx]&&scoreLog[smEditIdx].v!=='bust')base-=scoreLog[smEditIdx].v;
+  var newScore=base+total;
   var leader=0;players.forEach(function(q,i){if(i!==smPlayerIdx&&q.score>leader)leader=q.score;});
   var txt,bg='rgba(255,255,255,0.05)',bdr='rgba(255,255,255,0.12)';
   if(newScore>=WINNING){
@@ -776,11 +823,98 @@ function smSave(){
   var total=smTotal();
   if(total<=0){showToast('Add some points first');return;}
   document.getElementById('score-modal').classList.remove('show');
+  if(smEditIdx>=0){applyEdit(smEditIdx,total);return;}
   scorerAdvance(smPlayerIdx,total,false,smEntry);
 }
 function smBust(){
   document.getElementById('score-modal').classList.remove('show');
+  if(smEditIdx>=0){applyEdit(smEditIdx,'bust');return;}
   scorerAdvance(smPlayerIdx,0,true,[]);
+}
+
+// ── HISTORY ───────────────────────────────────────────────────────────────────
+function historyOpen(){return document.getElementById('history-overlay').classList.contains('show');}
+function openHistory(){
+  document.getElementById('history-overlay').classList.add('show');
+  renderHistory();
+  if(histView==='order'){var sc=document.getElementById('hist-scroll');sc.scrollTop=sc.scrollHeight;}
+}
+function closeHistory(){document.getElementById('history-overlay').classList.remove('show');}
+function setHistView(v){histView=v;renderHistory();}
+
+function histRow(i,showName,runTotal){
+  var e=scoreLog[i],p=players[e.p];
+  var b=document.createElement('button');b.className='hist-row';
+  var val=e.v==='bust'?'<span class="hist-val bust">BUST</span>':'<span class="hist-val">+'+e.v+'</span>';
+  b.innerHTML='<span class="hist-num">#'+(i+1)+'</span>'
+    +'<span class="hist-name">'+(showName?esc(p.name):'')+'</span>'
+    +val+'<span class="hist-run">'+runTotal+'</span><span class="hist-edit">&#9998;</span>';
+  b.onclick=function(){openEditModal(i);};
+  return b;
+}
+
+function renderHistory(){
+  document.getElementById('hist-tab-order').classList.toggle('active',histView==='order');
+  document.getElementById('hist-tab-player').classList.toggle('active',histView==='player');
+  var list=document.getElementById('hist-list');list.innerHTML='';
+  if(!scoreLog.length){
+    list.innerHTML='<div style="text-align:center;padding:30px 10px;font-family:Crimson Text,serif;font-style:italic;color:#778;font-size:16px;">No scores yet</div>';
+    return;
+  }
+  // running total per player after each entry
+  var run=players.map(function(){return 0;}),after=[];
+  scoreLog.forEach(function(e){if(e.v!=='bust')run[e.p]+=e.v;after.push(run[e.p]);});
+  if(histView==='order'){
+    scoreLog.forEach(function(e,i){list.appendChild(histRow(i,true,'= '+after[i]));});
+  } else {
+    players.forEach(function(p,pi){
+      var h=document.createElement('div');h.className='hist-group';
+      h.innerHTML='<span>'+esc(p.name)+'</span><span style="color:var(--gold);">'+p.score+'</span>';
+      list.appendChild(h);
+      var any=false;
+      scoreLog.forEach(function(e,i){if(e.p===pi){any=true;list.appendChild(histRow(i,false,'= '+after[i]));}});
+      if(!any){var none=document.createElement('div');none.style.cssText='font-family:Crimson Text,serif;font-style:italic;color:#667;font-size:14px;padding:2px 4px 6px;';none.textContent='No scores yet';list.appendChild(none);}
+    });
+  }
+}
+
+function openEditModal(i){
+  var e=scoreLog[i];if(!e)return;
+  openScoreModal(e.p,e.v==='bust'?'':String(e.v));
+  smEditIdx=i;
+  document.getElementById('sm-name').textContent='Edit #'+(i+1)+' \u2014 '+players[e.p].name;
+  document.getElementById('sm-prev').textContent='Was '+(e.v==='bust'?'BUST':'+'+e.v)+' \u2022 enter the corrected score';
+  document.getElementById('sm-delete-btn').style.display='block';
+  smRefresh();
+}
+function smDelete(){
+  if(smEditIdx<0)return;
+  document.getElementById('score-modal').classList.remove('show');
+  applyEdit(smEditIdx,null);
+}
+
+// Recalculate totals and "last" from the log so edits flow through everywhere
+function recomputeFromLog(){
+  players.forEach(function(p){p.score=0;p.last=null;});
+  scoreLog.forEach(function(e){var p=players[e.p];if(!p)return;if(e.v!=='bust')p.score+=e.v;p.last=e.v;});
+}
+
+// newVal: number, 'bust', or null to delete
+function applyEdit(i,newVal){
+  var e=scoreLog[i];if(!e)return;
+  var name=players[e.p].name,oldTxt=e.v==='bust'?'BUST':'+'+e.v;
+  var newTxt=newVal===null?'deleted':(newVal==='bust'?'BUST':'+'+newVal);
+  smEditIdx=-1;
+  if(newVal!==null&&newVal===e.v){if(historyOpen())renderHistory();return;}
+  var snap=snapshotState();
+  snap.kind='edit';snap.editNote=name+' #'+(i+1)+' '+oldTxt+' \u2192 '+newTxt;
+  turnHistory.push(snap);
+  if(newVal===null)scoreLog.splice(i,1);else e.v=newVal;
+  recomputeFromLog();
+  updateUndoBtn();
+  renderGrid();
+  if(historyOpen())renderHistory();
+  showToast('\u270E '+esc(snap.editNote));
 }
 
 // ── UNDO ──────────────────────────────────────────────────────────────────────
@@ -788,11 +922,13 @@ function snapshotState(){
   return{
     players:players.map(function(p){return{name:p.name,score:p.score,last:p.last};}),
     scored:scored.slice(),roundNum:roundNum,finalRound:finalRound,
+    scoreLog:scoreLog.map(function(e){return{p:e.p,v:e.v};}),
     turnPlayerIdx:null,turnEarned:0,turnWasBust:false,turnOps:[]
   };
 }
 function restoreSnapshot(s){
   players=s.players.map(function(p){return{name:p.name,score:p.score,last:p.last};});
+  if(s.scoreLog)scoreLog=s.scoreLog.map(function(e){return{p:e.p,v:e.v};});
   scored=(s.scored&&s.scored.length===players.length)?s.scored.slice():players.map(function(){return null;});roundNum=s.roundNum;finalRound=s.finalRound;
 }
 function updateUndoBtn(){
@@ -806,6 +942,8 @@ function scorerUndo(){
   restoreSnapshot(entry);
   updateUndoBtn();
   renderGrid();
+  if(historyOpen())renderHistory();
+  if(entry.kind==='edit'){showToast('Undone: '+esc(entry.editNote));return;}
   openScoreModal(entry.turnPlayerIdx,entry.turnOps,entry.turnWasBust?'was BUST':'scored '+entry.turnEarned);
 }
 
@@ -819,6 +957,7 @@ function scorerAdvance(pIdx,earned,isBust,ops){
   var wasHit=players.some(function(q){return q.score>=WINNING;});
   if(!isBust)players[pIdx].score+=earned;
   players[pIdx].last=isBust?'bust':earned;
+  scoreLog.push({p:pIdx,v:isBust?'bust':earned});
 
   if(!wasHit&&players[pIdx].score>=WINNING){
     showToast('\uD83C\uDFC1 '+esc(players[pIdx].name)+' hit '+WINNING+'! Finish the round, then tap Finish Game.');
@@ -858,7 +997,7 @@ function endGame(){
   showScreen('gameover');
 }
 
-function showToast(msg){var t=document.getElementById('toast');t.innerHTML=msg;t.style.display='block';if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none';},3500);}
+function showToast(msg){var t=document.getElementById('toast');t.style.bottom=(typeof historyOpen==='function'&&historyOpen())?'calc(110px + env(safe-area-inset-bottom))':'';t.innerHTML=msg;t.style.display='block';if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none';},3500);}
 
 function openScoringIndex(){document.getElementById('scoring-overlay').classList.add('show');}
 function closeScoringIndex(){document.getElementById('scoring-overlay').classList.remove('show');}
