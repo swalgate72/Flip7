@@ -74,6 +74,17 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 .sc-tile-badge{position:absolute;top:6px;right:8px;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;color:rgba(255,255,255,0.45);z-index:1;}
 .sc-tile.current .sc-tile-badge{color:#fff;}
 .sc-tile-dealer{position:absolute;top:6px;left:8px;font-family:'Cinzel',serif;font-size:9px;font-weight:700;letter-spacing:1px;color:var(--navy);background:var(--gold);border-radius:5px;padding:2px 6px;z-index:1;}
+.tile-btns{display:flex;gap:8px;margin-top:12px;position:relative;z-index:1;width:100%;max-width:220px;padding:0 6px;}
+.tile-btn{flex:1;padding:10px 0;border-radius:10px;font-family:'Cinzel',serif;font-size:13px;font-weight:900;letter-spacing:1.5px;}
+.tile-btn.bust{background:rgba(230,57,70,0.85);color:#fff;border:1px solid rgba(255,255,255,0.25);}
+.tile-btn.score{background:var(--holo);color:var(--navy);border:2px solid var(--gold);}
+.tile-btn:active{transform:scale(0.94);}
+.sc-tile.compact .tile-btns{margin-top:6px;}
+.sc-tile.compact .tile-btn{padding:7px 0;font-size:11px;}
+.hand-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:10px 10px 4px;margin-bottom:12px;}
+.hand-card.current{border-color:rgba(90,216,255,0.45);}
+.hand-head{display:flex;justify-content:space-between;align-items:baseline;font-family:'Cinzel',serif;font-size:13px;letter-spacing:2px;color:var(--cyan);margin:0 4px 8px;}
+.hist-row.pending{opacity:0.5;}
 .sc-tile-last{position:absolute;bottom:6px;left:0;right:0;font-family:'Crimson Text',serif;font-style:italic;font-size:12px;color:rgba(255,255,255,0.5);text-align:center;z-index:1;}
 
 /* Score modal */
@@ -94,9 +105,6 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 /* Rules overlay */
 #history-overlay{display:none;position:fixed;inset:0;z-index:250;background:linear-gradient(160deg,#0c0b24,#141238);flex-direction:column;}
 #history-overlay.show{display:flex;}
-.hist-tabs{display:flex;gap:6px;margin-bottom:14px;}
-.hist-tab{flex:1;padding:10px;border-radius:10px;font-family:'Cinzel',serif;font-size:12px;letter-spacing:1.5px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#99a;}
-.hist-tab.active{background:rgba(90,216,255,0.16);border-color:var(--cyan);color:#bdf0ff;}
 .hist-row{display:flex;align-items:center;gap:10px;width:100%;padding:12px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);margin-bottom:6px;text-align:left;color:#ddd;}
 .hist-row:active{background:rgba(90,216,255,0.12);}
 .hist-num{font-family:'Cinzel',serif;font-size:11px;color:#778;width:30px;flex-shrink:0;}
@@ -265,11 +273,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
   <div id="hist-scroll" style="flex:1;overflow-y:auto;">
     <div style="max-width:480px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 18px 16px;">
       <h2 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;letter-spacing:3px;color:#fff;text-align:center;margin-bottom:4px;">HISTORY</h2>
-      <div style="font-family:'Crimson Text',serif;font-style:italic;color:#889;text-align:center;font-size:14px;margin-bottom:16px;">Tap a score to change or delete it</div>
-      <div class="hist-tabs">
-        <button class="hist-tab" id="hist-tab-order" onclick="setHistView('order')">In Order</button>
-        <button class="hist-tab" id="hist-tab-player" onclick="setHistView('player')">By Player</button>
-      </div>
+      <div style="font-family:'Crimson Text',serif;font-style:italic;color:#889;text-align:center;font-size:14px;margin-bottom:16px;">Hand by hand &mdash; tap a score to correct it</div>
       <div id="hist-list"></div>
     </div>
   </div>
@@ -295,11 +299,11 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
     </div>
     <div class="si-section">
       <div class="si-section-title">Winning</div>
-      <div class="si-row"><div><div class="si-combo">Race to 200</div><div class="si-note">When someone reaches the target, finish scoring the round, then tap Finish Game at the top. Highest total wins &mdash; a tie at the top plays another round.</div></div><span class="si-pts">200</span></div>
+      <div class="si-row"><div><div class="si-combo">Race to 200</div><div class="si-note">When someone reaches the target, finish that hand. The game ends when every player has entered that hand &mdash; highest total wins. A tie at the top plays another hand.</div></div><span class="si-pts">200</span></div>
     </div>
     <div style="background:rgba(90,216,255,0.08);border:1px solid rgba(90,216,255,0.22);border-radius:14px;padding:14px 16px;margin-top:8px;">
       <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:6px;">Scoring a round</div>
-      <div style="font-family:'Crimson Text',serif;font-size:15px;color:#aab;">Tap any player's tile at any time to add a score &mdash; no set order. Each tile shows that player's last score. Made a mistake? Use Undo, or open History to change any earlier score.</div>
+      <div style="font-family:'Crimson Text',serif;font-size:15px;color:#aab;">Every player enters a score or bust each hand, in any order. Tap <b>Score</b> or <b>Bust</b> on a tile; it dims once entered. When everyone is in, the next hand starts. Made a mistake? Tap a dimmed tile, use Undo, or open History to fix any hand.</div>
     </div>
     <button onclick="closeScoringIndex()" class="btn btn-holo" style="width:100%;margin-top:24px;padding:18px;border-radius:16px;font-size:17px;letter-spacing:3px;">&larr; BACK</button>
   </div>
@@ -312,8 +316,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 // ── STATE ─────────────────────────────────────────────────────────────────────
 var WINNING=200;
 var players=[];
-var scored=[]; // per player: null = not yet this round, number or 'bust' once scored
-var roundNum=1;
+var roundNum=1;   // current hand number
 var finalRound=false;
 var toastTimer=null;
 
@@ -322,9 +325,8 @@ var setupPlayerCount=4,setupTargetScore=200,setupNames=[];
 
 // Score modal: ordered list of operations so ×2 / ×3 apply to what came before
 // {t:'add',v:n} | {t:'mul',m:2|3} | {t:'bonus'}
-var scoreLog=[];   // every score in the order entered: {p: playerIndex, v: points or 'bust'}
+var scoreLog=[];   // every entry in the order entered: {h: hand, p: playerIndex, v: points or 'bust'}
 var smEditIdx=-1; // index into scoreLog while editing from History
-var histView='order';
 var smEntry=''; // digits typed on the dial pad
 var smPlayerIdx=-1;
 
@@ -435,8 +437,8 @@ var gameLive=false;
 function saveActive(){
   if(!gameLive)return;
   try{localStorage.setItem(ACTIVE_KEY,JSON.stringify({
-    players:players,scored:scored,roundNum:roundNum,
-    finalRound:finalRound,WINNING:WINNING,turnHistory:turnHistory,scoreLog:scoreLog,savedAt:Date.now()
+    players:players,roundNum:roundNum,
+    finalRound:finalRound,tieBreak:tieBreak,WINNING:WINNING,turnHistory:turnHistory,scoreLog:scoreLog,savedAt:Date.now()
   }));}catch(e){}
 }
 function loadActive(){try{var d=localStorage.getItem(ACTIVE_KEY);return d?JSON.parse(d):null;}catch(e){return null;}}
@@ -446,21 +448,37 @@ function renderResume(){
   var g=loadActive(),card=document.getElementById('resume-card');
   if(!g||!g.players||!g.players.length){card.style.display='none';return;}
   var lead=g.players.slice().sort(function(a,b){return b.score-a.score;})[0];
-  var sub=g.players.length+' players \u2022 race to '+(g.WINNING||200);
-  if(lead.score>0)sub+=' \u2022 '+lead.name+' leads on '+lead.score;
+  var sub='Hand '+(g.roundNum||1)+' • '+g.players.length+' players';
+  if(lead.score>0)sub+=' • '+lead.name+' leads on '+lead.score;
   document.getElementById('resume-sub').textContent=sub;
   card.style.display='block';
+}
+
+// Older saves had no hand numbers: give each entry one (a new hand starts when a player repeats)
+function normaliseLog(log){
+  var h=1,seen={};
+  return log.map(function(e){
+    if(e.h)return{h:e.h,p:e.p,v:e.v};
+    if(seen[e.p]){h++;seen={};}
+    seen[e.p]=true;
+    return{h:h,p:e.p,v:e.v};
+  });
 }
 
 function resumeGame(){
   var g=loadActive();
   if(!g){renderResume();return;}
-  players=g.players;roundNum=g.roundNum;
-  scored=(g.scored&&g.scored.length===players.length)?g.scored:players.map(function(){return null;});
-  finalRound=g.finalRound;WINNING=g.WINNING;turnHistory=g.turnHistory||[];
-  // games saved before History existed: rebuild the log from the undo stack
-  scoreLog=g.scoreLog||turnHistory.filter(function(h){return h.turnPlayerIdx!==null&&h.turnPlayerIdx!==undefined&&!h.kind;})
-    .map(function(h){return{p:h.turnPlayerIdx,v:h.turnWasBust?'bust':h.turnEarned};});
+  players=g.players;
+  finalRound=!!g.finalRound;tieBreak=!!g.tieBreak;WINNING=g.WINNING;turnHistory=g.turnHistory||[];
+  var raw=g.scoreLog||turnHistory.filter(function(x){return x.turnPlayerIdx!==null&&x.turnPlayerIdx!==undefined&&!x.kind;})
+    .map(function(x){return{p:x.turnPlayerIdx,v:x.turnWasBust?'bust':x.turnEarned};});
+  scoreLog=normaliseLog(raw);
+  if(g.scoreLog&&g.scoreLog.length&&g.scoreLog[0].h){roundNum=g.roundNum||1;}
+  else{ // derive current hand from the rebuilt log
+    var last=scoreLog.length?scoreLog[scoreLog.length-1].h:1;
+    roundNum=handComplete(last)?last+1:last;
+  }
+  recomputeFromLog();
   orderingPhase=false;gameLive=true;
   document.getElementById('order-banner').style.display='none';
   document.getElementById('order-confirm-bar').style.display='none';
@@ -468,7 +486,8 @@ function resumeGame(){
   updateUndoBtnHidden(false);
   updateUndoBtn();
   renderGrid();
-  var wbMsg='Welcome back \u2014 tap any player to score';
+  var left=players.length-handEntries(roundNum).length;
+  var wbMsg='Welcome back — Hand '+roundNum+', '+left+' still to enter';
   setTimeout(function(){showToast(wbMsg);},200);
 }
 
@@ -568,7 +587,7 @@ function confirmTileOrder(){
   players=playerOrder.map(function(i){return players[i];});
   orderingPhase=false;
   gameLive=true;
-  scored=players.map(function(){return null;});
+  roundNum=1;finalRound=false;tieBreak=false;
   turnHistory=[];
   scoreLog=[];
   updateUndoBtnHidden(false);
@@ -577,7 +596,7 @@ function confirmTileOrder(){
   document.getElementById('order-confirm-bar').style.display='none';
   document.getElementById('si-fab').style.display='block';
   renderGrid();
-  setTimeout(function(){showToast('Tap any player to enter their score');},150);
+  setTimeout(function(){showToast('Hand 1 \u2014 tap Score or Bust on each player');},150);
 }
 
 function updateUndoBtnHidden(h){document.getElementById('undo-btn').style.visibility=h?'hidden':'visible';}
@@ -668,6 +687,11 @@ function renderOrderGrid(){
 }
 
 // ── LIVE GAME GRID ────────────────────────────────────────────────────────────
+// entries for a given hand, and the one for a player (index into scoreLog, or -1)
+function handEntries(h){return scoreLog.filter(function(e){return e.h===h;});}
+function entryIdx(h,p){for(var i=0;i<scoreLog.length;i++)if(scoreLog[i].h===h&&scoreLog[i].p===p)return i;return -1;}
+function handComplete(h){return players.every(function(_,pi){return entryIdx(h,pi)>=0;});}
+
 function renderGrid(){
   var grid=document.getElementById('sc-grid');
   grid.innerHTML='';
@@ -678,33 +702,27 @@ function renderGrid(){
   var cwPos=clockwiseGridPositions(n);
   var sorted=players.slice().sort(function(a,b){return b.score-a.score;});
   var tileW=window.innerWidth/L.cols;
+  var gridH=grid.getBoundingClientRect().height||(window.innerHeight-70);
+  var compact=gridH/L.rows<190;
 
   for(var pos=0;pos<n;pos++){
     (function(playerIndex){
       var p=players[playerIndex];
-      var done=false;
+      var ei=entryIdx(roundNum,playerIndex);
+      var done=ei>=0;
       var tile=document.createElement('div');
-      tile.className='sc-tile'+(done?' done':'');
+      tile.className='sc-tile'+(done?' done':'')+(compact?' compact':'');
       tile.style.background=TILE_COLORS[playerIndex%TILE_COLORS.length];
       tile.style.gridRow=(cwPos[playerIndex][0]+1)+'';
       tile.style.gridColumn=(cwPos[playerIndex][1]+1)+'';
 
-      if(done){
-        var tick=document.createElement('div');
-        var s=scored[playerIndex];
-        tick.className='sc-tile-tick'+(s==='bust'?' bust':'');
-        tick.textContent=s==='bust'?'\u2713 BUST':'\u2713 +'+s;
-        var tickEl=tick;
-      } else {
-      }
-
-      var fs=nameFontSize(p.name,tileW,28,13);
+      var fs=nameFontSize(p.name,tileW,compact?22:28,13);
       var nameEl=document.createElement('div');
       nameEl.className='sc-tile-name';nameEl.style.fontSize=fs+'px';nameEl.textContent=p.name;
 
       var scoreEl=document.createElement('div');
       scoreEl.className='sc-tile-score';
-      scoreEl.style.fontSize=Math.min(48,Math.floor(tileW*0.22))+'px';
+      scoreEl.style.fontSize=Math.min(compact?34:48,Math.floor(tileW*0.22))+'px';
       scoreEl.textContent=p.score.toLocaleString();
 
       var rank=players.filter(function(q){return q.score>p.score;}).length+1;
@@ -718,35 +736,44 @@ function renderGrid(){
       var sub=document.createElement('div');
       sub.className='sc-tile-sub';
       var toTarget=Math.max(0,WINNING-p.score);
-      if(toTarget===0){sub.textContent='\u2605 '+WINNING+' REACHED';sub.style.color='#ffd23f';}
+      if(toTarget===0){sub.textContent='★ '+WINNING+' REACHED';sub.style.color='#ffd23f';}
       else{sub.textContent='Need '+toTarget+' more';}
 
-      tile.appendChild(nameEl);tile.appendChild(scoreEl);tile.appendChild(posEl);tile.appendChild(sub);
-      if(done)tile.appendChild(tickEl);
+      tile.appendChild(nameEl);tile.appendChild(scoreEl);
+      if(!compact){tile.appendChild(posEl);tile.appendChild(sub);}
 
-      if(!done&&p.last!==null){
-        var last=document.createElement('div');last.className='sc-tile-last';
-        last.textContent=p.last==='bust'?'last: bust':'last: +'+p.last;
-        tile.appendChild(last);
+      if(done){
+        var v=scoreLog[ei].v;
+        var tick=document.createElement('div');
+        tick.className='sc-tile-tick'+(v==='bust'?' bust':'');
+        tick.textContent=v==='bust'?'✓ BUST':'✓ +'+v;
+        tile.appendChild(tick);
+      } else {
+        var btns=document.createElement('div');btns.className='tile-btns';
+        var bb=document.createElement('button');bb.className='tile-btn bust';bb.textContent='BUST';
+        var sb=document.createElement('button');sb.className='tile-btn score';sb.textContent='SCORE';
+        btns.appendChild(bb);btns.appendChild(sb);tile.appendChild(btns);
+        var stop=function(e){e.stopPropagation();};
+        [bb,sb].forEach(function(b){b.addEventListener('touchend',stop);});
+        bb.addEventListener('click',function(e){e.stopPropagation();scorerAdvance(playerIndex,0,true,'');});
+        sb.addEventListener('click',function(e){e.stopPropagation();openScoreModal(playerIndex);});
       }
 
-      function tap(){
-        openScoreModal(playerIndex);
-      }
-      var touched=false;
-      tile.addEventListener('touchend',function(e){e.preventDefault();touched=true;tap();},{passive:false});
-      tile.addEventListener('click',function(){if(!touched)tap();touched=false;});
+      // tapping the tile itself: open the dial, or correct this hand's entry once entered
+      function tap(){if(done)openEditModal(ei);else openScoreModal(playerIndex);}
+      tile.addEventListener('click',function(e){if(e.target.closest('.tile-btn'))return;tap();});
       grid.appendChild(tile);
     })(pos);
   }
+  var fab=document.getElementById('si-fab');
+  if(compact){fab.innerHTML='?';fab.style.width='38px';fab.style.height='38px';fab.style.borderRadius='50%';fab.style.fontSize='18px';}
+  else{fab.innerHTML='HOW TO<br>SCORE';fab.style.width='';fab.style.height='';fab.style.borderRadius='';fab.style.fontSize='';}
   saveActive();
-  var lbl=document.getElementById('sc-round-lbl');
-  var anyHit=players.some(function(q){return q.score>=WINNING;});
-  if(anyHit){
-    lbl.innerHTML='<button onclick="finishGame()" style="background:var(--holo);border:2px solid var(--gold);border-radius:10px;color:var(--navy);font-family:Cinzel,serif;font-weight:900;font-size:12px;letter-spacing:1.5px;padding:7px 12px;box-shadow:0 0 16px rgba(255,210,63,0.45);">\uD83C\uDFC1 FINISH</button>';
-  } else {
-    lbl.innerHTML='RACE TO '+WINNING+'<br><span style="color:rgba(255,255,255,0.4);">tap any player</span>';
-  }
+  var left=n-handEntries(roundNum).length;
+  var played=roundNum-1;
+  var line2=finalRound?'<span style="color:#ff9fb0;">🏁 FINAL HAND • '+left+' to go</span>'
+    :'<span style="color:rgba(255,255,255,0.45);">'+played+' played • '+left+' to go</span>';
+  document.getElementById('sc-round-lbl').innerHTML='HAND '+roundNum+'<br>'+line2;
 }
 
 // ── SCORE MODAL ───────────────────────────────────────────────────────────────
@@ -837,44 +864,45 @@ function historyOpen(){return document.getElementById('history-overlay').classLi
 function openHistory(){
   document.getElementById('history-overlay').classList.add('show');
   renderHistory();
-  if(histView==='order'){var sc=document.getElementById('hist-scroll');sc.scrollTop=sc.scrollHeight;}
+  var sc=document.getElementById('hist-scroll');sc.scrollTop=sc.scrollHeight;
 }
 function closeHistory(){document.getElementById('history-overlay').classList.remove('show');}
-function setHistView(v){histView=v;renderHistory();}
-
-function histRow(i,showName,runTotal){
+function histRow(i,runTotal){
   var e=scoreLog[i],p=players[e.p];
   var b=document.createElement('button');b.className='hist-row';
   var val=e.v==='bust'?'<span class="hist-val bust">BUST</span>':'<span class="hist-val">+'+e.v+'</span>';
-  b.innerHTML='<span class="hist-num">#'+(i+1)+'</span>'
-    +'<span class="hist-name">'+(showName?esc(p.name):'')+'</span>'
-    +val+'<span class="hist-run">'+runTotal+'</span><span class="hist-edit">&#9998;</span>';
+  b.innerHTML='<span class="hist-name">'+esc(p.name)+'</span>'+val
+    +'<span class="hist-run">= '+runTotal+'</span><span class="hist-edit">&#9998;</span>';
   b.onclick=function(){openEditModal(i);};
   return b;
 }
 
 function renderHistory(){
-  document.getElementById('hist-tab-order').classList.toggle('active',histView==='order');
-  document.getElementById('hist-tab-player').classList.toggle('active',histView==='player');
   var list=document.getElementById('hist-list');list.innerHTML='';
   if(!scoreLog.length){
     list.innerHTML='<div style="text-align:center;padding:30px 10px;font-family:Crimson Text,serif;font-style:italic;color:#778;font-size:16px;">No scores yet</div>';
     return;
   }
-  // running total per player after each entry
-  var run=players.map(function(){return 0;}),after=[];
-  scoreLog.forEach(function(e){if(e.v!=='bust')run[e.p]+=e.v;after.push(run[e.p]);});
-  if(histView==='order'){
-    scoreLog.forEach(function(e,i){list.appendChild(histRow(i,true,'= '+after[i]));});
-  } else {
+  var run=players.map(function(){return 0;});
+  for(var h=1;h<=roundNum;h++){
+    var ents=handEntries(h);
+    if(h===roundNum&&!ents.length)break;
+    var card=document.createElement('div');card.className='hand-card'+(h===roundNum?' current':'');
+    var head=document.createElement('div');head.className='hand-head';
+    head.innerHTML='<span>HAND '+h+'</span><span style="font-size:11px;color:'+(h===roundNum?'#bdf0ff':'#778')+';">'+(h===roundNum?'IN PROGRESS':'')+'</span>';
+    card.appendChild(head);
     players.forEach(function(p,pi){
-      var h=document.createElement('div');h.className='hist-group';
-      h.innerHTML='<span>'+esc(p.name)+'</span><span style="color:var(--gold);">'+p.score+'</span>';
-      list.appendChild(h);
-      var any=false;
-      scoreLog.forEach(function(e,i){if(e.p===pi){any=true;list.appendChild(histRow(i,false,'= '+after[i]));}});
-      if(!any){var none=document.createElement('div');none.style.cssText='font-family:Crimson Text,serif;font-style:italic;color:#667;font-size:14px;padding:2px 4px 6px;';none.textContent='No scores yet';list.appendChild(none);}
+      var i=entryIdx(h,pi);
+      if(i>=0){
+        if(scoreLog[i].v!=='bust')run[pi]+=scoreLog[i].v;
+        card.appendChild(histRow(i,run[pi]));
+      } else {
+        var w=document.createElement('div');w.className='hist-row pending';
+        w.innerHTML='<span class="hist-name">'+esc(p.name)+'</span><span class="hist-val" style="color:#778;font-size:13px;">waiting</span><span class="hist-run">= '+run[pi]+'</span><span class="hist-edit"></span>';
+        card.appendChild(w);
+      }
     });
+    list.appendChild(card);
   }
 }
 
@@ -882,9 +910,12 @@ function openEditModal(i){
   var e=scoreLog[i];if(!e)return;
   openScoreModal(e.p,e.v==='bust'?'':String(e.v));
   smEditIdx=i;
-  document.getElementById('sm-name').textContent='Edit #'+(i+1)+' \u2014 '+players[e.p].name;
-  document.getElementById('sm-prev').textContent='Was '+(e.v==='bust'?'BUST':'+'+e.v)+' \u2022 enter the corrected score';
-  document.getElementById('sm-delete-btn').style.display='block';
+  document.getElementById('sm-name').textContent='Hand '+e.h+' — '+players[e.p].name;
+  document.getElementById('sm-prev').textContent='Was '+(e.v==='bust'?'BUST':'+'+e.v)+' • enter the corrected score';
+  // only this hand's entries can be cleared (past hands must keep one entry per player)
+  var del=document.getElementById('sm-delete-btn');
+  del.style.display=e.h===roundNum?'block':'none';
+  del.innerHTML='&#8634; CLEAR THIS ENTRY';
   smRefresh();
 }
 function smDelete(){
@@ -897,6 +928,8 @@ function smDelete(){
 function recomputeFromLog(){
   players.forEach(function(p){p.score=0;p.last=null;});
   scoreLog.forEach(function(e){var p=players[e.p];if(!p)return;if(e.v!=='bust')p.score+=e.v;p.last=e.v;});
+  var anyHit=players.some(function(q){return q.score>=WINNING;});
+  if(!anyHit&&!tieBreak)finalRound=false;else if(anyHit)finalRound=true;
 }
 
 // newVal: number, 'bust', or null to delete
@@ -907,7 +940,7 @@ function applyEdit(i,newVal){
   smEditIdx=-1;
   if(newVal!==null&&newVal===e.v){if(historyOpen())renderHistory();return;}
   var snap=snapshotState();
-  snap.kind='edit';snap.editNote=name+' #'+(i+1)+' '+oldTxt+' \u2192 '+newTxt;
+  snap.kind='edit';snap.editNote=name+', hand '+e.h+': '+oldTxt+' \u2192 '+(newVal===null?'cleared':newTxt);
   turnHistory.push(snap);
   if(newVal===null)scoreLog.splice(i,1);else e.v=newVal;
   recomputeFromLog();
@@ -921,15 +954,15 @@ function applyEdit(i,newVal){
 function snapshotState(){
   return{
     players:players.map(function(p){return{name:p.name,score:p.score,last:p.last};}),
-    scored:scored.slice(),roundNum:roundNum,finalRound:finalRound,
-    scoreLog:scoreLog.map(function(e){return{p:e.p,v:e.v};}),
+    roundNum:roundNum,finalRound:finalRound,tieBreak:tieBreak,
+    scoreLog:scoreLog.map(function(e){return{h:e.h,p:e.p,v:e.v};}),
     turnPlayerIdx:null,turnEarned:0,turnWasBust:false,turnOps:[]
   };
 }
 function restoreSnapshot(s){
   players=s.players.map(function(p){return{name:p.name,score:p.score,last:p.last};});
-  if(s.scoreLog)scoreLog=s.scoreLog.map(function(e){return{p:e.p,v:e.v};});
-  scored=(s.scored&&s.scored.length===players.length)?s.scored.slice():players.map(function(){return null;});roundNum=s.roundNum;finalRound=s.finalRound;
+  if(s.scoreLog)scoreLog=normaliseLog(s.scoreLog);
+  roundNum=s.roundNum||1;finalRound=!!s.finalRound;tieBreak=!!s.tieBreak;
 }
 function updateUndoBtn(){
   var btn=document.getElementById('undo-btn');
@@ -948,36 +981,41 @@ function scorerUndo(){
 }
 
 // ── ADVANCE ───────────────────────────────────────────────────────────────────
+var tieBreak=false; // extra hand being played because of a tie at the top
+
 function scorerAdvance(pIdx,earned,isBust,ops){
+  if(entryIdx(roundNum,pIdx)>=0){openEditModal(entryIdx(roundNum,pIdx));return;}
   var snap=snapshotState();
   snap.turnPlayerIdx=pIdx;snap.turnEarned=isBust?0:earned;snap.turnWasBust=isBust;snap.turnOps=ops||'';
   turnHistory.push(snap);
   updateUndoBtn();
 
-  var wasHit=players.some(function(q){return q.score>=WINNING;});
   if(!isBust)players[pIdx].score+=earned;
   players[pIdx].last=isBust?'bust':earned;
-  scoreLog.push({p:pIdx,v:isBust?'bust':earned});
+  scoreLog.push({h:roundNum,p:pIdx,v:isBust?'bust':earned});
 
-  if(!wasHit&&players[pIdx].score>=WINNING){
-    showToast('\uD83C\uDFC1 '+esc(players[pIdx].name)+' hit '+WINNING+'! Finish the round, then tap Finish Game.');
+  if(!finalRound&&players[pIdx].score>=WINNING){
+    finalRound=true;
+    showToast('🏁 '+esc(players[pIdx].name)+' hit '+WINNING+'! This is the final hand.');
+  }
+
+  if(handComplete(roundNum)){
+    var best=-1;players.forEach(function(p){if(p.score>best)best=p.score;});
+    if(best>=WINNING){
+      var top=players.filter(function(p){return p.score===best;});
+      if(top.length===1){renderGrid();setTimeout(endGame,700);return;}
+      tieBreak=true;finalRound=true;
+      showToast('⚔️ Tie at '+best+' between '+top.map(function(p){return esc(p.name);}).join(' & ')+' — one more hand!');
+    } else {
+      showToast('Hand '+roundNum+' done — on to hand '+(roundNum+1));
+    }
+    roundNum++;
   }
   renderGrid();
 }
 
-// Ends the game once someone has reached the target; a tie at the top keeps it going
-function finishGame(){
-  var best=-1;players.forEach(function(p){if(p.score>best)best=p.score;});
-  if(best<WINNING){showToast('Nobody has reached '+WINNING+' yet');return;}
-  var top=players.filter(function(p){return p.score===best;});
-  if(top.length>1){
-    showToast('\u2694\uFE0F Tie at '+best+' between '+top.map(function(p){return esc(p.name);}).join(' & ')+' \u2014 play another round!');
-    return;
-  }
-  endGame();
-}
-
 function endGame(){
+  if(!gameLive)return;
   gameLive=false;
   clearActive();
   var sorted=players.slice().sort(function(a,b){return b.score-a.score;});
